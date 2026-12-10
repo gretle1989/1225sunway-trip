@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>吉隆坡双威医疗会诊手账 · 导航版</title>
+<style>
+  :root {
+    --bg-cream: #FAF4EA;
+    --bg-paper: #FFFBF3;
+    --bg-warm-card: #FFF8EC;
+    --sun-gold: #E69B56;
+    --sun-glow: rgba(247, 215, 168, 0.42);
+    --sage-green: #6B8E6E;
+    --sage-light: #EBF2EC;
+    --terracotta: #C95D48;
+    --terracotta-light: #FCECE8;
+    --blue-map: #3B78A8;
+    --blue-light: #EBF3FA;
+    --ink-brown: #4A3728;
+    --ink-muted: #7C6350;
+    --line-pen: #6E5442;
+    --shadow-soft: 0 6px 18px rgba(110, 84, 66, 0.08);
+    --font-scale: 1;
+  }
+
+  body.elder-mode {
+    --font-scale: 1.22;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    background-image:
+      radial-gradient(circle at 92% 6%, var(--sun-glow) 0%, rgba(250, 244, 234, 0) 46%),
+      radial-gradient(circle at 10% 35%, rgba(230, 155, 86, 0.12) 0%, rgba(250, 244, 234, 0) 40%),
+      radial-gradient(rgba(110, 84, 66, 0.09) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 22px 22px;
+    color: var(--ink-brown);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: calc(15px * var(--font-scale));
+    line-height: 1.72;
+    padding-bottom: 60px;
+  }
+
+  .sunbeams {
+    position: fixed;
+    top: -60px;
+    right: -60px;
+    width: 340px;
+    height: 340px;
+    background: radial-gradient(circle, rgba(246, 198, 128, 0.35) 0%, rgba(250, 244, 234, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .journal-header {
+    background: linear-gradient(135deg, #FFFDF8 0%, #FDF2DF 100%);
+    border: 2px solid var(--line-pen);
+    border-radius: 18px;
+    padding: 24px 20px 20px;
+    box-shadow: 4px 5px 0px rgba(110, 84, 66, 0.16);
+    position: relative;
+    margin-bottom: 18px;
+  }
+
+  .washi-tape {
+    display: none;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: calc(12.5px * var(--font-scale));
+    font-weight: 600;
+    border: 1.5px solid var(--line-pen);
+  }
+
+  .badge-sun { background: #FCE6C4; color: #7C4718; }
+  .badge-sage { background: var(--sage-light); color: #365739; }
+  .badge-terra { background: var(--terracotta-light); color: #8A3322; }
+
+  h1 {
+    font-size: calc(23px * var(--font-scale));
+    color: var(--ink-brown);
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    color: var(--ink-muted);
+    font-size: calc(14px * var(--font-scale));
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1.5px dashed rgba(110, 84, 66, 0.28);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tool-btn {
+    background: var(--bg-paper);
+    color: var(--ink-brown);
+    border: 1.5px solid var(--line-pen);
+    border-radius: 10px;
+    padding: 6px 13px;
+    font-size: calc(13px * var(--font-scale));
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px rgba(110, 84, 66, 0.14);
+    transition: all 0.15s ease;
+  }
+
+  .tool-btn:hover {
+    background: #FDE9CA;
+    transform: translateY(-1px);
+  }
+
+  .tool-btn.active {
+    background: var(--sage-green);
+    color: #FFF;
+  }
+
+  .fx-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFF9EE;
+    border: 1.5px solid var(--line-pen);
+    border-radius: 10px;
+    padding: 4px 10px;
+    font-size: calc(13px * var(--font-scale));
+  }
+
+  .fx-box input {
+    width: 72px;
+    border: 1px solid #C8B29E;
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: calc(13.5px * var(--font-scale));
+    color: var(--ink-brown);
+    background: #FFF;
+    text-align: right;
+  }
+
+  /* 快捷导航与叫车栏 */
+  .quick-nav-bar {
+    background: #FFFDF8;
+    border: 2px solid var(--line-pen);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .quick-nav-title {
+    font-weight: 700;
+    font-size: calc(15px * var(--font-scale));
+    margin-bottom: 10px;
+    color: var(--ink-brown);
+  }
+
+  .poi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .poi-item {
+    background: var(--bg-warm-card);
+    border: 1.5px solid rgba(110, 84, 66, 0.35);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .poi-name {
+    font-weight: 700;
+    font-size: calc(14.5px * var(--font-scale));
+    margin-bottom: 3px;
+  }
+
+  .poi-en {
+    font-size: calc(12.5px * var(--font-scale));
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    word-break: break-word;
+  }
+
+  .nav-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .btn-map, .btn-grab {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: calc(12.5px * var(--font-scale));
+    font-weight: 600;
+    text-decoration: none;
+    border: 1.5px solid var(--line-pen);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  .btn-map {
+    background: var(--blue-light);
+    color: #21527A;
+  }
+
+  .btn-grab {
+    background: var(--sage-light);
+    color: #2D5231;
+  }
+
+  .btn-map:active, .btn-grab:active {
+    transform: scale(0.97);
+  }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 720px) {
+    .nav-tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .tab-btn {
+    background: #F4E9D8;
+    border: 2px solid var(--line-pen);
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: calc(14px * var(--font-scale));
+    font-weight: 700;
+    color: var(--ink-brown);
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 2px 3px 0px rgba(110, 84, 66, 0.12);
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--sun-gold);
+    color: #FFFDF9;
+    transform: translateY(-2px);
+    box-shadow: 3px 4px 0px rgba(110, 84, 66, 0.22);
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+    animation: fadeIn 0.22s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--bg-paper);
+    border: 2px solid var(--line-pen);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-soft);
+    position: relative;
+  }
+
+  .card-title {
+    font-size: calc(18px * var(--font-scale));
+    font-weight: 700;
+    color: var(--ink-brown);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px dashed rgba(110, 84, 66, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag-pill {
+    font-size: calc(12px * var(--font-scale));
+    padding: 2px 10px;
+    border-radius: 8px;
+    background: var(--sage-light);
+    color: #365739;
+    border: 1px solid var(--sage-green);
+    font-weight: 600;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 20px;
+    border-left: 2.5px dashed var(--sun-gold);
+    margin-left: 6px;
+  }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 16px;
+    background: var(--bg-warm-card);
+    border: 1.5px solid rgba(110, 84, 66, 0.35);
+    border-radius: 12px;
+    padding: 13px 14px;
+  }
+
+  .tl-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .tl-dot {
+    position: absolute;
+    left: -29px;
+    top: 16px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--sun-gold);
+    border: 2.5px solid var(--line-pen);
+  }
+
+  .tl-dot.green { background: var(--sage-green); }
+  .tl-dot.red { background: var(--terracotta); }
+
+  .tl-time {
+    font-weight: 700;
+    color: var(--terracotta);
+    font-size: calc(14.5px * var(--font-scale));
+    margin-bottom: 4px;
+  }
+
+  .tl-head {
+    font-weight: 700;
+    font-size: calc(16px * var(--font-scale));
+    margin-bottom: 5px;
+  }
+
+  .inline-nav {
+    margin-top: 9px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .callout {
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin: 12px 0;
+    border: 1.5px solid var(--line-pen);
+  }
+
+  .callout-sage {
+    background: var(--sage-light);
+    border-color: var(--sage-green);
+  }
+
+  .callout-amber {
+    background: #FDF0D8;
+    border-color: var(--sun-gold);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: calc(14px * var(--font-scale));
+    background: #FFFDF9;
+  }
+
+  th, td {
+    border: 1.5px solid rgba(110, 84, 66, 0.35);
+    padding: 10px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: #F6E5C8;
+    font-weight: 700;
+    color: var(--ink-brown);
+  }
+
+  tr:nth-child(even) td {
+    background: #FFF9F0;
+  }
+
+  .highlight-row td {
+    background: #EEF6EF !important;
+    font-weight: 600;
+  }
+
+  .script-card {
+    background: #FFFDF8;
+    border: 1.5px solid var(--line-pen);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .script-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .copy-btn {
+    background: var(--sage-green);
+    color: #FFF;
+    border: 1.5px solid var(--line-pen);
+    border-radius: 8px;
+    padding: 4px 11px;
+    font-size: calc(12.5px * var(--font-scale));
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .script-box {
+    background: #F9F2E6;
+    border-left: 4px solid var(--sun-gold);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: calc(14px * var(--font-scale));
+    white-space: pre-line;
+    margin-top: 6px;
+  }
+
+  .checklist {
+    list-style: none;
+  }
+
+  .checklist li {
+    padding: 8px 10px;
+    border-bottom: 1px dashed rgba(110, 84, 66, 0.22);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .checklist li:last-child {
+    border-bottom: none;
+  }
+
+  .checklist input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--sage-green);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .checklist li.checked span {
+    text-decoration: line-through;
+    color: var(--ink-muted);
+  }
+
+  ul.clean-list {
+    padding-left: 20px;
+  }
+
+  ul.clean-list li {
+    margin-bottom: 6px;
+  }
+
+  .price-big {
+    font-size: calc(21px * var(--font-scale));
+    font-weight: 800;
+    color: var(--terracotta);
+  }
+
+  @media print {
+    .toolbar, .nav-tabs, .copy-btn, .btn-map, .btn-grab { display: none !important; }
+    .tab-panel { display: block !important; page-break-inside: avoid; }
+    body { background: #FFF; }
+  }
+</style>
+</head>
+<body>
+<div class="sunbeams"></div>
+<div class="container">
+
+  <!-- 手账封面头 -->
+  <header class="journal-header">
+    <div class="washi-tape"></div>
+    <div class="badge-row">
+      <span class="badge badge-sun">☀️ 2026.12.25 – 12.27（3天2晚）</span>
+      <span class="badge badge-sage">🌿 2人同行 · 含62岁长辈省力路线</span>
+      <span class="badge badge-terra">🏥 吉隆坡双威医疗中心会诊 + 复诊考察</span>
+    </div>
+    <h1>吉隆坡双威医疗会诊 · 落日暖阳手账（导航增强版）</h1>
+    <p class="subtitle">南宁往返吉隆坡（亚航7kg手提） · 双威全空调连廊步行 · 一键唤起 Google Maps 导航 & Grab 英文定位</p>
+
+    <div class="toolbar">
+      <div class="btn-group">
+        <button class="tool-btn" id="elderToggle" onclick="toggleElderMode()">👓 切换长辈大字模式</button>
+        <button class="tool-btn" onclick="window.print()">🖨️ 打印 / 存为 PDF</button>
+      </div>
+      <div class="fx-box">
+        <span>💱 实时汇率：</span>
+        <input type="number" id="myrInput" value="100" min="0" oninput="calcCNY()" />
+        <span>MYR ≈ <strong id="cnyOutput">¥161.38</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 置顶一键导航与 Grab 定位卡片 -->
+  <section class="quick-nav-bar">
+    <div class="quick-nav-title">🧭 核心地点一键导航（Google Maps 中文定位 + Grab 英文地址复制）</div>
+    <div class="poi-grid">
+      <div class="poi-item">
+        <div class="poi-name">1. 双威医疗中心（Tower D 生殖中心）</div>
+        <div class="poi-en">Sunway Medical Centre, Tower D, Bandar Sunway</div>
+        <div class="nav-actions">
+          <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Sunway+Medical+Centre+Tower+D+Bandar+Sunway" target="_blank" rel="noopener">🗺️ Google Maps 导航</a>
+          <button class="btn-grab" onclick="copyText('Sunway Medical Centre Tower D', this)">🚕 复制 Grab 终点</button>
+        </div>
+      </div>
+
+      <div class="poi-item">
+        <div class="poi-name">2. 第1晚：双威金字塔酒店</div>
+        <div class="poi-en">Sunway Pyramid Hotel, Persiaran Lagoon, Bandar Sunway</div>
+        <div class="nav-actions">
+          <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Sunway+Pyramid+Hotel+Bandar+Sunway" target="_blank" rel="noopener">🗺️ Google Maps 导航</a>
+          <button class="btn-grab" onclick="copyText('Sunway Pyramid Hotel', this)">🚕 复制 Grab 终点</button>
+        </div>
+      </div>
+
+      <div class="poi-item">
+        <div class="poi-name">3. 第2晚：双威蓝湖酒店</div>
+        <div class="poi-en">Blue Lagoon Hotel, Jalan PJS 11/28b, Bandar Sunway</div>
+        <div class="nav-actions">
+          <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Blue+Lagoon+Hotel+Bandar+Sunway" target="_blank" rel="noopener">🗺️ Google Maps 导航</a>
+          <button class="btn-grab" onclick="copyText('Blue Lagoon Hotel Bandar Sunway', this)">🚕 复制 Grab 终点</button>
+        </div>
+      </div>
+
+      <div class="poi-item">
+        <div class="poi-name">4. 复诊考察：Sunway Geo Avenue</div>
+        <div class="poi-en">Sunway Geo Avenue, Jalan Lagoon Selatan, Bandar Sunway</div>
+        <div class="nav-actions">
+          <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Sunway+Geo+Avenue+Bandar+Sunway" target="_blank" rel="noopener">🗺️ Google Maps 导航</a>
+          <button class="btn-grab" onclick="copyText('Sunway Geo Avenue', this)">🚕 复制 Grab 终点</button>
+        </div>
+      </div>
+
+      <div class="poi-item">
+        <div class="poi-name">5. 返程公交：BRT Sunway Lagoon 站</div>
+        <div class="poi-en">BRT Sunway Lagoon Station, Bandar Sunway</div>
+        <div class="nav-actions">
+          <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=BRT+Sunway+Lagoon+Station" target="_blank" rel="noopener">🗺️ 步行去 BRT 站</a>
+          <button class="btn-grab" onclick="copyText('KLIA Terminal 2 Departure', this)">🚕 复制 T2 机场定位</button>
+        </div>
+      </div>
+
+      <div class="poi-item">
+        <div class="poi-name">6. 吉隆坡机场：KLIA Terminal 2</div>
+        <div class="poi-en">Kuala Lumpur International Airport Terminal 2 (KLIA2)</div>
+        <div class="nav-actions">
+          <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=KLIA+Terminal+2+Departure" target="_blank" rel="noopener">🗺️ Google Maps 导航</a>
+          <button class="btn-grab" onclick="copyText('KLIA2 Departure Drop Off', this)">🚕 复制 Grab 终点</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5大模块导航 -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-itinerary', this)">📅 三日完整日程</button>
+    <button class="tab-btn" onclick="switchTab('tab-hotels', this)">🏨 住宿与连廊步行</button>
+    <button class="tab-btn" onclick="switchTab('tab-geo', this)">🏡 Sunway Geo考察</button>
+    <button class="tab-btn" onclick="switchTab('tab-transit', this)">🚄 机场与动车接驳</button>
+    <button class="tab-btn" onclick="switchTab('tab-budget', this)">💰 全程预算与清单</button>
+  </nav>
+
+  <!-- ================= TAB 1: 三日完整日程 ================= -->
+  <section id="tab-itinerary" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">
+        <span>Day 1 · 12月25日（周五）：南宁直飞吉隆坡 · 零折腾入住</span>
+        <span class="tag-pill">AK169 · 无托运快速通关</span>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">15:30 抵达南宁吴圩国际机场 T2</div>
+          <div class="tl-head">国际出发值机与边检</div>
+          <p>两人均仅携带 <strong>7kg 以内登机箱/背包</strong>（不买托运），提前在亚航 App 值机打印电子登机牌，预留 2 小时从容过安检与边检。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">17:30 – 21:20 亚航 AK169 直飞吉隆坡 KLIA T2</div>
+          <div class="tl-head">飞行 3 小时 50 分（无时差）</div>
+          <p>机上空调较足，记得给 62 岁长辈备一件薄外套；提前填好马来西亚电子入境卡（MDAC，出发前3天内免费在线提交）。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">21:20 – 22:15 KLIA T2 边检通关 & 叫车</div>
+          <div class="tl-head">走快捷通关通道，22:15 左右上车</div>
+          <p>无托运行李可省去 30 分钟等行李时间。出关后前往 <strong>Level 1（1楼）Gate 2 / Gate 3 电子召车候车区</strong>，打开 Grab 呼叫 <strong>JustGrab</strong> 前往双威金字塔酒店（车程约 40–45 分钟，含高速费约 RM 65–75 / <strong>¥105–121</strong>）。</p>
+          <div class="inline-nav">
+            <button class="btn-grab" onclick="copyText('Sunway Pyramid Hotel', this)">🚕 复制酒店英文名叫 Grab</button>
+            <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Sunway+Pyramid+Hotel+Bandar+Sunway" target="_blank" rel="noopener">🗺️ 查看酒店地图</a>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">23:00 办理入住 · 双威金字塔酒店（豪华双床房）</div>
+          <div class="tl-head">24小时前台秒办入住，养精蓄锐</div>
+          <p>前台刷信用卡预授权或付马币现金押金 RM 200（约 ¥323，退房原路退），另现付外国游客旅游税 RM 10（约 ¥16）。早点休息迎接次日上午会诊。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Day 2 · 12月26日（周六）：09:00 医院会诊 + Sunway Geo 1周短租踩点</span>
+        <span class="tag-pill">核心医疗日</span>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot red"></div>
+          <div class="tl-time">08:15 – 08:45 走全空调高架连廊（Canopy Walk）步行赴院</div>
+          <div class="tl-head">零暴晒、全平路冷气连廊直达医院</div>
+          <p>从双威金字塔酒店出门进入商场，按指示牌走 <strong>Canopy Walk 高架有盖连廊</strong>，平缓步行约 8–10 分钟直达 <strong>Sunway Medical Centre（双威医疗中心）</strong>，直奔 <strong>Tower D（D座）10 楼 · Sunway Fertility Centre（生殖中心）</strong> 报到。</p>
+          <div class="inline-nav">
+            <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Sunway+Medical+Centre+Tower+D+Bandar+Sunway" target="_blank" rel="noopener">🗺️ 导航至双威医疗中心 Tower D</a>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot red"></div>
+          <div class="tl-time">09:00 – 11:30 专家面诊与检查沟通</div>
+          <div class="tl-head">携带国内既往检查报告，确认后续复诊周期</div>
+          <p>向医生问清后续促排/复诊大概需要提前几天抵达吉隆坡、停留几晚，方便中午精准对接 Sunway Geo 房源。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">11:30 – 13:30 实地考察 Sunway Geo Avenue & Suites</div>
+          <div class="tl-head">过医院二楼天桥即达，为未来 1 周复诊踩点</div>
+          <p>结束会诊后，直接从医院二楼空调人行天桥步行 3 分钟穿过马路，进入正对面的 <strong>Sunway Geo Avenue</strong>：先在底层中餐馆/茶室吃午饭，顺便逛一楼 <strong>Jaya Grocer 生鲜超市</strong>与药房，按【Sunway Geo考察】标签页的 3 条渠道与话术现场咨询 1 周短租价格与看房。</p>
+          <div class="inline-nav">
+            <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Sunway+Geo+Avenue+Bandar+Sunway" target="_blank" rel="noopener">🗺️ 导航至 Sunway Geo Avenue</a>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">14:30 – 15:30 换酒店入住 · 双威蓝湖酒店（Blue Lagoon Hotel）</div>
+          <div class="tl-head">豪华双床房（有窗 · 2024新翻修 · ¥327/晚）</div>
+          <p>回金字塔酒店取行李，打车 4 分钟（约 ¥8–10）或经金字塔商场侧门过街即到 <strong>Jalan PJS 11/28b</strong> 的双威蓝湖酒店办理入住（15:00 可办入住，押金 RM 50 马币现金 + 旅游税 RM 10）。楼道配有 Cuckoo 冷热直饮水机。</p>
+          <div class="inline-nav">
+            <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=Blue+Lagoon+Hotel+Bandar+Sunway" target="_blank" rel="noopener">🗺️ 导航至双威蓝湖酒店</a>
+            <button class="btn-grab" onclick="copyText('Blue Lagoon Hotel Bandar Sunway', this)">🚕 复制酒店名叫 Grab</button>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">16:30 – 20:30 双威商圈轻松晚餐与休息</div>
+          <div class="tl-head">下楼即华人茶室与便利店，不奔波</div>
+          <p>酒店楼下步行 1–3 分钟内遍布华人茶室、汤面馆和 7-11/KK 便利店，陪长辈吃顿清淡热乎的晚餐后早点休息。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Day 3 · 12月27日（周日）：轻松返程 · 南宁东空铁分站回钦州东/北海</span>
+        <span class="tag-pill">AK168 · 机场等候 ≤ 41分钟</span>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">08:30 – 09:05 酒店退房并步行至 BRT 站</div>
+          <div class="tl-head">退回 RM 50 现金押金，步行 5 分钟上高架 BRT</div>
+          <p>双威蓝湖酒店退房极快（当场退还 RM 50 现金押金）。步行约 5 分钟至 <strong>BRT Sunway Lagoon 站</strong>。</p>
+          <div class="inline-nav">
+            <a class="btn-map" href="https://www.google.com/maps/search/?api=1&query=BRT+Sunway+Lagoon+Station" target="_blank" rel="noopener">🗺️ 步行导航去 BRT 站</a>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">09:05 – 10:25 纯公交轨道联运前往 KLIA T2</div>
+          <div class="tl-head">BRT 电动巴士 → LRT 轻快铁 → KLIA Transit 机场快铁（2人约 ¥48–52）</div>
+          <p>全程高架无堵车风险，约 10:25 抵达 KLIA T2（距 13:05 起飞还有 2 小时 40 分，极其充裕）。如长辈当天想更省力，也可直接酒店门口叫 Grab 直达 T2（约 ¥105–121）。</p>
+          <div class="inline-nav">
+            <button class="btn-grab" onclick="copyText('KLIA2 Departure Drop Off', this)">🚕 复制 T2 航站楼叫 Grab</button>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">13:05 – 16:45 亚航 AK168 直飞南宁吴圩 T2</div>
+          <div class="tl-head">16:45 准点落地，无托运行李秒过边检</div>
+          <p>16:45 落地后无需等行李，步行 6 分钟直下 T2 地下一层 <strong>吴圩机场高铁站</strong>。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot red"></div>
+          <div class="tl-time">17:26 – 17:57 动车 D8464（吴圩机场 → 南宁东站）</div>
+          <div class="tl-head">落地后仅 41 分钟发车（二等座 ¥21/人），绝不在机场干等！</div>
+          <p>17:57 抵达南宁东站后走站内<strong>便捷换乘通道</strong>（预留 23 分钟非常充足）。若航班意外延误错过 17:26 动车，直接上楼坐 <strong>17:30 或 18:00 机场巴士 1 号线</strong>（¥20/人）去南宁东站。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">18:20 同车次动车 D8409 分站回家</div>
+          <div class="tl-head">18:54 旅客A到钦州东（¥42） · 19:29 旅客B到北海（¥74）</div>
+          <p>两人在南宁东同乘 <strong>D8409</strong>：旅客 A 于 18:54 在钦州东站下车；旅客 B 原座不动继续坐 35 分钟直达北海站。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: 住宿与连廊步行 ================= -->
+  <section id="tab-hotels" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>两晚住宿定稿组合（全双床房 · 带62岁长辈优选）</span>
+        <span class="tag-pill">2晚合计 ¥1,063 + 旅游税 ¥32</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>入住日期</th>
+              <th>选定酒店与房型</th>
+              <th>含税实付价</th>
+              <th>押金与到店税费</th>
+              <th>核心优势与选房备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>12月25日</strong><br>（第一晚）</td>
+              <td><strong>Sunway Pyramid Hotel</strong><br>（双威金字塔酒店）<br>Deluxe Twin 豪华双床房</td>
+              <td><strong>¥736 / 晚</strong></td>
+              <td>押金：RM 200（约 ¥323，可刷卡预授权，退房退）<br>旅游税：RM 10（约 ¥16）</td>
+              <td>圣诞夜 23:00 深夜抵达有正规24小时前台；次日早上无需打车，直接走<strong>商场全空调高架连廊</strong> 8–10 分钟平缓步行到医院。</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>12月26日</strong><br>（第二晚首选）</td>
+              <td><strong>Blue Lagoon Hotel @ Bandar Sunway</strong><br>（双威蓝湖酒店）<br>Deluxe Twin 豪华双床房（有窗）</td>
+              <td><strong>¥327 / 晚</strong><br>（Google 4.6分）</td>
+              <td>押金：<strong>RM 50（约 ¥81，仅收马币现金）</strong><br>旅游税：RM 10（约 ¥16）</td>
+              <td><strong>2023年新开业、2024年翻修</strong>，有电梯、楼道配冷热直饮水机，近期无停水或电梯故障差评；步行至医院约 9–10 分钟，步行至 BRT 站仅 5 分钟。<br><em>订房备注：“带62岁长辈，请安排靠内侧安静有窗双床房（Quiet room with window）”。</em></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-sage">
+        <strong>🚶‍♀️ 带长辈步行去医院最省力路线（避开日晒与天桥爬楼）：</strong><br>
+        从 <strong>Blue Lagoon Hotel（双威蓝湖酒店）</strong> 或金字塔商圈前往双威医疗中心，<strong>千万不要沿着地面大马路暴晒绕行</strong>！<br>
+        1. 出酒店门沿 <code>Jalan PJS 11/28b</code> 步行 2–3 分钟，过人行横道直接进入 <strong>双威金字塔购物中心（Sunway Pyramid）侧门</strong>；<br>
+        2. 乘商场扶梯/直梯上至 <strong>Canopy Walk（高架有盖空调连廊）</strong> 入口，一路吹着冷气、全程平路步行 6–7 分钟即可直达双威医疗中心（总耗时约 9–10 分钟，不晒太阳、不爬楼梯）。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>12月26日第二晚“¥400以下 + 步行10分钟内 + 有窗”同街备选库</span>
+        <span class="tag-pill">防满房平替</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>酒店名称</th>
+              <th>12/26 双床含税价</th>
+              <th>步行至医院</th>
+              <th>真实口碑与避坑提醒</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>33 Boutique Hotel Bandar Sunway</strong><br>（33精品酒店 · Google 4.5分）</td>
+              <td><strong>¥283 / 晚</strong><br>（Deluxe Twin 有窗）</td>
+              <td>约 9 分钟<br>（同街656米）</td>
+              <td>与蓝湖酒店同一条街，对中文旅客友好；<strong>避坑：</strong>切勿订一楼基础小房型，备注二楼或三楼有窗安静房。</td>
+            </tr>
+            <tr>
+              <td><strong>GM Moments @ Sunway Metro</strong><br>（双威都市GM时刻 · Google 4.3分）</td>
+              <td><strong>¥284 / 晚</strong><br>（Superior/Deluxe Twin）</td>
+              <td>约 10 分钟<br>（同商圈750米）</td>
+              <td>过街即金字塔商场和 BRT 站，卫生口碑稳；部分临街低楼层晚间略有车声，需备注安静房。</td>
+            </tr>
+            <tr>
+              <td><strong>Artisan Eco Hotel</strong><br>（工匠生态酒店 · Google 4.4分）</td>
+              <td><strong>¥250 / 晚</strong><br>（Deluxe Twin 有窗）</td>
+              <td>约 10 分钟<br>（同街）</td>
+              <td>价格最低，楼下即 24 小时餐厅；<strong>避坑：</strong>基础大床无窗（必须选 Deluxe Twin），且曾有电梯维护及夜间短暂停水评价，务必备注“带长辈需低楼层”。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: Sunway Geo 考察攻略 ================= -->
+  <section id="tab-geo" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>12月26日 11:30 – 13:30 · Sunway Geo 未来 1 周复诊短租实地考察指南</span>
+        <span class="tag-pill">医院正对面 · 空调天桥直连</span>
+      </div>
+      <p><strong>为什么 12月26日不住这里、但一定要中午去实地考察？</strong><br>
+      Sunway Geo Suites / Avenue 属于公寓式住宅，单晚订有清洁费和押金门槛（12/26单晚不划算），但<strong>它与双威医疗中心仅隔一条马路、二楼全空调天桥 3 分钟直连，且配备电磁炉、洗衣机、大冰箱，楼下就是 Jaya Grocer 生鲜超市和中餐馆</strong>——是你未来复诊住 <strong>1 周（7天左右）</strong> 的绝对满分首选。</p>
+
+      <div class="callout callout-amber">
+        <strong>🕒 最佳考察时间与动线（12月26日 11:30 – 13:30）：</strong><br>
+        11:30 结束 Tower D 会诊 → 乘电梯下至医院 2 楼，走<strong>有盖空调人行天桥（Link Bridge）</strong> 直接走进 <strong>Sunway Geo Avenue</strong> → 先在底层中餐馆吃午饭，顺便观察 1 楼生鲜超市、药房和门禁安保 → 用以下 <strong>3 条实操渠道</strong> 对接房东/中介（部分运营方可当场带你上去看样板间）。
+      </div>
+
+      <h3 style="margin: 14px 0 8px; font-size: calc(16px * var(--font-scale));">📡 现场与线上 3 条沟通渠道</h3>
+      <ul class="clean-list">
+        <li><strong>渠道①（最直接，现场面对面）：</strong> 走到 <strong>Sunway Geo Avenue 底层（Ground Floor / LG）</strong> 沿街商铺，有几家本地持牌地产中介门店（Property Agency，门口常贴有 <code>Sunway Geo Suites For Rent</code> 牌子），直接进去找<strong>华人经纪（会讲普通话/粤语）</strong>，说明“下个月/近期要来对面医院复诊住 1 周左右”，询问是否有短租套房或合作民宿管家。</li>
+        <li><strong>渠道②（平台找本地专业托管团队，最规范）：</strong> 在 <strong>Airbnb 或 Booking.com</strong> 搜索 <code>Sunway Geo Suites</code> 或 <code>Sunway Geo Avenue</code>，筛选 4.8 分以上、在当地同时管理多套房源的本地托管团队（例如当地口碑较稳的 <code>Ezprop</code>、<code>Comfort Home</code>、<code>Lovely Home</code> 等），在平台私信里直接发下面准备好的英文/中文话术，约他们<strong>12:30 左右在 Geo Avenue 大堂碰面看房并加 WhatsApp/微信</strong>（加私信订 7 天通常可免掉平台 15% 服务费）。</li>
+        <li><strong>渠道③（问公寓前台/保安要管理处与合法短租名录）：</strong> 走到 <strong>Sunway Geo Suites 住宅大堂（Lobby）</strong> 礼貌询问保安或礼宾台（Concierge），确认哪几栋允许合法短租（Short-term stay），并索取楼内正规民宿运营方的名片或联系电话。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📋 考察 1 周复诊短租“必问 8 大核心问题清单”</span>
+        <span class="tag-pill">避免隐性收费与踩坑</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>必问核实项</th>
+              <th>为什么要问清楚（医疗复诊专属细节）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1</strong></td>
+              <td><strong>7晚（1周）全包总价</strong></td>
+              <td>问清是否包含<strong>退房清洁费（Cleaning Fee）、水电费、高速 Wi-Fi</strong>，以及加微信/WhatsApp 直订比 Airbnb/Booking 便宜多少。</td>
+            </tr>
+            <tr>
+              <td><strong>2</strong></td>
+              <td><strong>房型与床型配置</strong></td>
+              <td>确认是 <strong>Studio（开间）</strong> 还是 <strong>1-Bedroom / 2-Bedroom（一室/两室一厅）</strong>；2人同行（尤其带长辈）优先选<strong>两床（2 Single Beds）</strong> 或 <strong>两居室（各自独立卧室互不打扰）</strong>。</td>
+            </tr>
+            <tr>
+              <td><strong>3</strong></td>
+              <td><strong>厨具与洗衣机状况</strong></td>
+              <td>复诊期间需自己煮清淡饮食或煲汤，确认是否有<strong>电磁炉、炒锅/煮锅、微波炉、大冰箱</strong>，以及<strong>带烘干功能的洗衣机（Washer & Dryer）</strong>。</td>
+            </tr>
+            <tr>
+              <td><strong>4</strong></td>
+              <td><strong>医药冷藏温度要求</strong></td>
+              <td><strong>极其关键！</strong> 若后续促排需带针剂回公寓冷藏（2℃–8℃），务必确认房间冰箱冷藏室制冷正常、不断电（部分公寓拔卡断电，需确认冰箱是否独立供电）。</td>
+            </tr>
+            <tr>
+              <td><strong>5</strong></td>
+              <td><strong>空调天桥直通刷卡权限</strong></td>
+              <td>确认公寓门禁卡（Access Card）是否可以直接刷卡通过二楼连廊直达医院（部分栋需多一张电梯卡，2人出行最好能给 <strong>2 张门禁卡</strong> 方便分开进出）。</td>
+            </tr>
+            <tr>
+              <td><strong>6</strong></td>
+              <td><strong>押金金额与退还方式</strong></td>
+              <td>问清押金是付<strong>马币现金 / 人民币微信 / 支付宝</strong>，退房当天是否现场退还（避免接受只退马来西亚本地银行转账的房东）。</td>
+            </tr>
+            <tr>
+              <td><strong>7</strong></td>
+              <td><strong>朝向与隔音安静度</strong></td>
+              <td>避免正对 LDP 大马路高速一侧的低楼层，优先选<strong>高层或朝内侧中庭/泳池方向</strong>，保障长辈午休与夜间睡眠。</td>
+            </tr>
+            <tr>
+              <td><strong>8</strong></td>
+              <td><strong>灵活改期/延住政策</strong></td>
+              <td>医疗复诊周期可能随卵泡监测/检查结果提前或延后 1–2 天，提前问清<strong>临时延住按日均价算还是原价算、提前几天改期免手续费</strong>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>💬 一键复制 · 中英双语沟通话术包（现场/微信/WhatsApp/Airbnb通用）</span>
+        <span class="tag-pill">点击右侧按钮即可复制</span>
+      </div>
+
+      <div class="script-card">
+        <div class="script-header">
+          <strong>话术 1：发给 Airbnb / Booking 房东或加微信咨询（全套8问精简版）</strong>
+          <button class="copy-btn" onclick="copyScript('sc1', this)">📋 复制话术 1</button>
+        </div>
+        <div class="script-box" id="sc1">您好！我们计划近期来对面双威医疗中心复诊，预计入住 7 晚（1 周左右），2 位成人（含一位长辈）。请问您这边在 Sunway Geo Suites 有合适的房源吗？想提前确认几个细节：
+1. 7 晚全包总价是多少（是否含清洁费、水电和 Wi-Fi）？微信/WhatsApp 直订是否有周租优惠？
+2. 是否有双床房或两居室？高层且不临大马路的安静房型有吗？
+3. 室内是否配有电磁炉/锅具、洗烘一体机，以及独立供电的冰箱（我们需要冷藏药品，拔门禁卡不能断电）？
+4. 能否提供 2 张门禁卡方便两人分别走天桥去医院？押金支持马币现金或微信/支付宝当天退还吗？
+5. 如果复诊时间微调，延住或改期怎么计算？另外我们 12月26日中午 12:00 左右就在 Sunway Geo 楼下，方便顺便看一眼房型吗？谢谢！</div>
+      </div>
+
+      <div class="script-card">
+        <div class="script-header">
+          <strong>话术 2：英文版（发给英文房东 / WhatsApp / 公寓管理处）</strong>
+          <button class="copy-btn" onclick="copyScript('sc2', this)">📋 复制英文话术</button>
+        </div>
+        <div class="script-box" id="sc2">Hi! We are planning a 7-night (1-week) stay at Sunway Geo Suites for a medical follow-up at Sunway Medical Centre across the bridge (2 adults, including a senior family member). Could you please advise on:
+1. Total all-in rate for 7 nights (including cleaning fee, utilities & Wi-Fi) if booked directly?
+2. Availability of a quiet, high-floor unit (away from highway noise) with 2 separate beds or 2 bedrooms?
+3. Kitchenette (induction cooker/pots), washer-dryer, and a refrigerator that stays powered on 24/7 even when the keycard is removed (needed for medical refrigeration)?
+4. Can we get 2 access cards, and is the security deposit refundable in cash/WeChat/Alipay on checkout day?
+5. Flexibility to extend 1–2 nights if the doctor adjusts our schedule? Also, we will be at Sunway Geo Avenue around 12:00 PM on Dec 26—would a quick viewing be possible? Thank you!</div>
+      </div>
+
+      <div class="script-card">
+        <div class="script-header">
+          <strong>话术 3：现场走进 Geo Avenue 一楼中介门店口头开场白</strong>
+          <button class="copy-btn" onclick="copyScript('sc3', this)">📋 复制现场开场白</button>
+        </div>
+        <div class="script-box" id="sc3">你好，请问你们这边有做 Sunway Geo Suites 的短租吗？我们刚在对面双威医院看完医生，接下来复诊要过来住大概 1 个星期（7天），2个人住，想找带厨房、洗衣机、冰箱不断电、而且安静一点的单位。方便留个微信或名片吗？如果现在有空房方便带我们上去看一眼格局就更好了！</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: 机场与动车接驳 ================= -->
+  <section id="tab-transit" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>12月27日返程：双威蓝湖酒店 → 吉隆坡 KLIA T2（纯公交轨道联运）</span>
+        <span class="tag-pill">全程高架无堵车 · 2人约 ¥48–52</span>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">第 1 段（09:05）：步行 5 分钟至 BRT Sunway Lagoon 站</div>
+          <div class="tl-head">搭乘纯电动高架 BRT 巴士 → USJ 7 站（终点站）</div>
+          <p>走专用高架桥完全不堵车，车程约 10 分钟（票价 RM 2.70–3.10 /人，约 ¥4.5）。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">第 2 段（09:20）：USJ 7 站内有盖连廊换乘 LRT 格拉那再也线</div>
+          <div class="tl-head">搭乘 LRT 轻快铁 → Putra Heights 站（终点站）</div>
+          <p>同一楼层有盖通道换乘，无需出站日晒雨淋，车程约 18 分钟（票价约 RM 2.80 /人，约 ¥4.5）。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot green"></div>
+          <div class="tl-time">第 3 段（09:45）：Putra Heights 换乘 KLIA Transit 机场快铁</div>
+          <div class="tl-head">直达 KLIA Terminal 2（亚航航站楼）</div>
+          <p>仅需 3 站（约 25 分钟，票价 RM 9.40 /人，约 ¥15.2），<strong>10:15–10:25 稳稳抵达 T2 航站楼</strong>，离 13:05 起飞还有 2 小时 40 分。</p>
+        </div>
+      </div>
+      <div class="callout callout-amber">
+        <strong>💡 长辈省力备选：</strong> 如果 12月27日早上长辈觉得拖箱子换乘 2 次麻烦，直接从双威蓝湖酒店门口叫 <strong>JustGrab 直达 KLIA T2</strong>（约 45 分钟，2人合计约 <strong>¥105–121</strong>，比轨道交通多花约 ¥60，但全程门到门零步行）。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>12月27日国内段：吴圩机场落地 → 南宁东站换乘 → 分站回钦州东 / 北海</span>
+        <span class="tag-pill">严格锁定机场等候 ≤ 1小时</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>换乘枢纽对比</th>
+              <th>南宁东站换乘（强烈首选）</th>
+              <th>南宁站换乘（不推荐）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>机场出发时间</strong><br>（16:45 落地后1小时内）</td>
+              <td><strong>17:26 发车 D8464</strong>（17:57 达南宁东，31分钟，¥21/人），刚好在落地后 <strong>41 分钟</strong> 发车，零干等！</td>
+              <td>16:45–17:45 之间<strong>无直达南宁站的城际动车</strong>（下一趟去南宁站要等到 20:44 的 D8466）。</td>
+            </tr>
+            <tr>
+              <td><strong>去钦州东/北海班次</strong></td>
+              <td><strong>班次极密</strong>，18:00–20:00 每 15–20 分钟就有一趟同车次动车经停钦州东并终到北海。</td>
+              <td>傍晚仅 18:48、19:48 两趟直达车，且南宁站→钦州东票价贵约 ¥13、总耗时多 15 分钟。</td>
+            </tr>
+            <tr>
+              <td><strong>航班延误兜底线</strong></td>
+              <td>若错过 17:26 动车，直接上楼坐 <strong>17:30 或 18:00 机场巴士 1 号线</strong>（¥20/人）直达南宁东，接 <strong>19:55 D3743</strong>。</td>
+              <td>无直达机场巴士可衔接晚班去钦州/北海动车。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-sage">
+        <strong>🚄 12月27日国内空铁无缝接驳具体车次（直接按此购票）：</strong><br>
+        • <strong>第一段（空铁快线）：</strong> 吴圩机场站 → 南宁东站，买 <strong>17:26 发车的 D8464</strong>（17:57 到达，二等座 <strong>¥21/人</strong>）。<br>
+        • <strong>第二段（南宁东站内便捷换乘，两人买同一趟列车）：</strong><br>
+          &nbsp;&nbsp;👉 <strong>首选车次 D8409（18:20 南宁东发车）：</strong> 旅客 A 于 <strong>18:54 抵达钦州东站（¥42）</strong>；旅客 B 原座不动继续坐 35 分钟，于 <strong>19:29 抵达北海站（¥74）</strong>。<br>
+          &nbsp;&nbsp;👉 <strong>备选车次 D3739（18:37 南宁东发车）：</strong> 旅客 A 于 19:12 到钦州东（¥42）；旅客 B 继续直达北海（¥74）。
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 5: 全程预算与清单 ================= -->
+  <section id="tab-budget" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>2人全程刚性交通 + 住宿 + 税费总预算（最终定稿版）</span>
+        <span class="tag-pill">实时汇率 1 MYR ≈ 1.6138 CNY</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>费用类别</th>
+              <th>执行明细（2人同行总价）</th>
+              <th>人民币预算（2人总计）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 往返国际机票</strong></td>
+              <td>亚航直飞往返套票（12/25 AK169 + 12/27 AK168，含税，每人 7kg 手提不托运）</td>
+              <td><strong>¥2,900 – ¥2,934</strong></td>
+            </tr>
+            <tr>
+              <td><strong>2. 两晚双床房住宿</strong></td>
+              <td>• 12/25 第一晚：双威金字塔酒店（豪华双床房） <strong>¥736</strong><br>• 12/26 第二晚：双威蓝湖酒店（豪华双床房·有窗·2024新翻修） <strong>¥327</strong></td>
+              <td><strong>¥1,063</strong></td>
+            </tr>
+            <tr>
+              <td><strong>3. 马来西亚政府旅游税</strong></td>
+              <td>外籍游客入住强制税：RM 10 / 晚 × 2 晚 = RM 20（两家酒店前台各现付 RM 10）</td>
+              <td><strong>¥32</strong></td>
+            </tr>
+            <tr>
+              <td><strong>4. 吉隆坡机场接驳</strong></td>
+              <td>• 12/25 深夜去程：KLIA T2 → 金字塔酒店（JustGrab 约 ¥105–121）<br>• 12/27 上午返程：BRT + LRT + KLIA Transit 轨道联运（2人约 ¥48–52）</td>
+              <td><strong>¥153 – ¥173</strong></td>
+            </tr>
+            <tr>
+              <td><strong>5. 12/26 当地交通机动</strong></td>
+              <td>连廊步行（¥0）+ 换酒店短途 Grab（¥8–10）+ 长辈机动短途 Grab（¥20–27）</td>
+              <td><strong>¥29 – ¥37</strong></td>
+            </tr>
+            <tr>
+              <td><strong>6. 南宁空铁及分站动车</strong></td>
+              <td>• 吴圩机场 → 南宁东（17:26 D8464，¥21 × 2 = <strong>¥42</strong>）<br>• 南宁东 → 同车次 D8409：<strong>1人到钦州东（¥42）+ 1人到北海（¥74）</strong> = <strong>¥116</strong></td>
+              <td><strong>¥158</strong></td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>全程交通 + 住宿总计</strong></td>
+              <td>以上 6 项刚性出行、住宿与税费全部涵盖（不含医院诊疗费及日常餐饮）</td>
+              <td><span class="price-big">¥4,335 – ¥4,397</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>🧾 两人各自独立分摊账单（按返程目的地精确拆分）：</strong><br>
+        • <strong>旅客 A（回钦州东站）：</strong> <strong>约 ¥2,152 – ¥2,183</strong><br>
+        • <strong>旅客 B（回北海站）：</strong> <strong>约 ¥2,184 – ¥2,215</strong><br>
+        • <strong>另备可退酒店押金：</strong> 第一晚 RM 200（约 ¥323，可刷信用卡预授权）+ 第二晚 RM 50（约 ¥81，<strong>必须备马币现金</strong>），退房时全额退还，不计入实际花费。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>✅ 出发前 1 分钟互动核对清单（点击可勾选）</span>
+        <span class="tag-pill">勾选状态自动保存</span>
+      </div>
+      <ul class="checklist" id="checklist">
+        <li onclick="toggleCheck(this)"><input type="checkbox" /><span><strong>证件与入境卡：</strong> 确认两本护照有效期在 6 个月以上；出发前 3 天内免费在线提交 <strong>马来西亚电子入境卡（MDAC）</strong> 并截图保存。</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox" /><span><strong>电子登机牌与 7kg 控重：</strong> 提前在亚航 MOVE App 完成值机；每人仅限 1 个登机箱 + 1 个随身小包，总重严格控制在 <strong>7kg 以内</strong>（液体单瓶 ≤ 100ml）。</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox" /><span><strong>医疗病历资料：</strong> 整理好国内既往检查单、化验报告（有英文指标更好），随身携带勿放托运。</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox" /><span><strong>现金与支付准备：</strong> 准备约 <strong>RM 300 – RM 400 马币现金</strong>（用于第二晚蓝湖酒店 RM 50 现金押金、两晚 RM 20 旅游税、华人茶室小吃与轨道交通购票）；绑定好支付宝/微信国际支付与 Grab。</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox" /><span><strong>Google Maps 中文离线地图：</strong> 在 iPhone 上将 Google Maps 设简体中文与普通话语音，并提前下载好“吉隆坡机场到双威镇”离线地图包。</span></li>
+        <li onclick="toggleCheck(this)"><input type="checkbox" /><span><strong>长辈随身保暖与常用药：</strong> 亚航机舱与双威连廊/医院冷气较足，给 62 岁长辈随身带一件薄开衫或披肩。</span></li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleElderMode() {
+    document.body.classList.toggle('elder-mode');
+    const btn = document.getElementById('elderToggle');
+    if (document.body.classList.contains('elder-mode')) {
+      btn.classList.add('active');
+      btn.textContent = '👓 已开启长辈大字模式';
+    } else {
+      btn.classList.remove('active');
+      btn.textContent = '👓 切换长辈大字模式';
+    }
+  }
+
+  function calcCNY() {
+    const myr = parseFloat(document.getElementById('myrInput').value) || 0;
+    const cny = (myr * 1.6138).toFixed(2);
+    document.getElementById('cnyOutput').textContent = '¥' + cny;
+  }
+
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '✅ 已复制地址';
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    });
+  }
+
+  function copyScript(elId, btn) {
+    const text = document.getElementById(elId).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const old = btn.textContent;
+      btn.textContent = '✅ 已复制到剪贴板';
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    });
+  }
+
+  function toggleCheck(li) {
+    if (event.target.tagName !== 'INPUT') {
+      const cb = li.querySelector('input[type="checkbox"]');
+      cb.checked = !cb.checked;
+    }
+    const cb = li.querySelector('input[type="checkbox"]');
+    li.classList.toggle('checked', cb.checked);
+    saveChecklist();
+  }
+
+  function saveChecklist() {
+    const states = Array.from(document.querySelectorAll('#checklist input[type="checkbox"]')).map(cb => cb.checked);
+    try { localStorage.setItem('sunway_journal_checks', JSON.stringify(states)); } catch (e) {}
+  }
+
+  function loadChecklist() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('sunway_journal_checks') || '[]');
+      const items = document.querySelectorAll('#checklist li');
+      saved.forEach((checked, idx) => {
+        if (items[idx]) {
+          const cb = items[idx].querySelector('input[type="checkbox"]');
+          cb.checked = checked;
+          items[idx].classList.toggle('checked', checked);
+        }
+      });
+    } catch (e) {}
+  }
+
+  loadChecklist();
+</script>
+</body>
+</html>
